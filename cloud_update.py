@@ -417,11 +417,7 @@ def alert(tok,rows):
         if rate>0 and (ton<=0 or ton<mn):
             al.append((r['name'],ton,r['buy']))
     al.sort(key=lambda x:(x[1]>0,x[1])); neg=sum(1 for a in al if a[1]<=0)
-    lines=[('🔴' if t<=0 else '🟠')+f' **{n}** · tồn {t:,} · mua {b:,}' for n,t,b in al[:12]]
-    now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%d/%m %H:%M')
-    content=f'**⚠️ Cảnh báo hết hàng — Cheng ({now})**\nCó **{len(al)} mã** dưới tối thiểu 1,5 tháng (trong đó **{neg} mã tồn âm**).\n\n'+'\n'.join(lines)+'\n\n_Tồn tối thiểu = (bán+chuyển Shoppe)/ngày × 45._\n📊 [Board](https://tranthiphuongwork-lgtm.github.io/kho-cheng-board/) · [Dashboard](https://tranthiphuongwork-lgtm.github.io/kho-cheng-board/dashboard.html)'
-    card={'msg_type':'interactive','card':{'config':{'wide_screen_mode':True},'header':{'title':{'tag':'plain_text','content':'⚠️ Cảnh báo hết hàng — Cheng'},'template':'red'},'elements':[{'tag':'div','text':{'tag':'lark_md','content':content}}]}}
-    urllib.request.urlopen(urllib.request.Request(WEBHOOK,data=json.dumps(card).encode(),headers={'Content-Type':'application/json'},method='POST'),timeout=30)
+    return al,neg
 
 def notify_pending(ngay,pend):
     dd='/'.join(reversed(ngay.split('-')))
@@ -525,24 +521,35 @@ def send_day_reports(tok,ngay):
     risk=sorted(risk,key=lambda x:-x['rate'])[:10]
     dd='/'.join(reversed(ngay.split('-')))
     build_daily_report({'date':dd,'cheng':chg,'kalle':kal,'risk':risk})
-    nrisk=len(risk)
-    url=BOARD_URL+'?v='+str(int(datetime.datetime.now().timestamp()))
-    body=f"**📊 Báo cáo bán hàng — {dd}**\nTop bán chạy Cheng (thuốc nhuộm) & Kalle, kèm **{nrisk} mã sắp hết trong 1 tuần**.\n\n👉 [Xem board chi tiết]({url})"
-    card={'msg_type':'interactive','card':{'config':{'wide_screen_mode':True},'header':{'title':{'tag':'plain_text','content':'📊 Báo cáo bán hàng'},'template':'blue'},'elements':[{'tag':'div','text':{'tag':'lark_md','content':body}},{'tag':'action','actions':[{'tag':'button','text':{'tag':'plain_text','content':'📊 Mở board'},'type':'primary','url':url}]}]}}
-    try: urllib.request.urlopen(urllib.request.Request(WEBHOOK,data=json.dumps(card).encode(),headers={'Content-Type':'application/json'},method='POST'),timeout=30)
-    except Exception as e: print('send_day_reports loi:',e)
+    return len(risk),BOARD_URL+'?v='+str(int(datetime.datetime.now().timestamp()))
 
-def notify_done(ngay,d):
+# So dong ma liet ke trong the canh bao het hang (doi so nay neu muon dai/ngan hon).
+ALERT_TOP=5
+
+def send_summary(ngay,d,rep,alinfo):
+    """Gop ca 3 thong bao (xuat kho / bao cao ban hang / canh bao het hang) vao 1 the."""
     dd='/'.join(reversed(ngay.split('-')))
-    body=(f"**✅ Đã hoàn tất nhập/xuất kho — {dd}**\n"
-          f"• Xuất kho Âu Cơ: **{d['auco']}** mã\n"
-          f"• Xuất kho Mê Linh 2 (báo cáo): **{d['ml2']}** dòng\n"
-          f"• Nhập combo (Chuyển kho): **{d['ck']}** dòng")
-    if d['unmapped']: body+=f"\n• ⚠️ Chưa map được: **{d['unmapped']}** mã (cần kiểm tra)"
-    body+="\n\n📊 [Board](https://tranthiphuongwork-lgtm.github.io/kho-cheng-board/)"
-    card={'msg_type':'interactive','card':{'config':{'wide_screen_mode':True},'header':{'title':{'tag':'plain_text','content':'✅ Nhập/Xuất kho xong'},'template':'green'},'elements':[{'tag':'div','text':{'tag':'lark_md','content':body}}]}}
+    nrisk,url=rep if rep else (None,BOARD_URL)
+    al,neg=alinfo if alinfo else ([],0)
+    L=[f"**✅ Kho Cheng — {dd}**",
+       f"Xuất Âu Cơ **{d['auco']}** mã · Mê Linh 2 **{d['ml2']}** dòng · Nhập combo **{d['ck']}**"]
+    if d.get('unmapped'): L.append(f"⚠️ Chưa map được **{d['unmapped']}** mã — cần kiểm tra")
+    c=f"⚠️ **{len(al)} mã** dưới tối thiểu 1,5 tháng (**{neg}** mã tồn âm)"
+    if nrisk is not None: c+=f" · **{nrisk}** mã sắp hết trong 1 tuần"
+    L.append(c)
+    if al:
+        L.append('')
+        L+=[('🔴' if t<=0 else '🟠')+f' **{n}** · tồn {t:,} · mua {b:,}' for n,t,b in al[:ALERT_TOP]]
+        if len(al)>ALERT_TOP: L.append(f'…và **{len(al)-ALERT_TOP}** mã khác')
+    L.append('\n_Tồn tối thiểu = (bán+chuyển Shoppe)/ngày × 45._')
+    card={'msg_type':'interactive','card':{'config':{'wide_screen_mode':True},
+        'header':{'title':{'tag':'plain_text','content':'✅ Kho Cheng — tổng hợp trong ngày'},'template':'red' if neg else 'green'},
+        'elements':[{'tag':'div','text':{'tag':'lark_md','content':'\n'.join(L)}},
+                    {'tag':'action','actions':[
+                        {'tag':'button','text':{'tag':'plain_text','content':'📊 Mở board'},'type':'primary','url':url},
+                        {'tag':'button','text':{'tag':'plain_text','content':'📉 Dashboard'},'type':'default','url':'https://tranthiphuongwork-lgtm.github.io/kho-cheng-board/dashboard.html'}]}]}}
     try: urllib.request.urlopen(urllib.request.Request(WEBHOOK,data=json.dumps(card).encode(),headers={'Content-Type':'application/json'},method='POST'),timeout=30)
-    except Exception as e: print('notify_done lỗi:',e)
+    except Exception as e: print('send_summary loi:',e)
 
 def sync_hanghoan(ltok,ngay):
     DATE_MS=int(datetime.datetime.strptime(ngay,'%Y-%m-%d').replace(tzinfo=datetime.timezone(datetime.timedelta(hours=7))).timestamp()*1000)
@@ -596,10 +603,13 @@ if __name__=='__main__':
     elif st=='pending':
         notify_pending(ngay,det['pending'])
     else:
-        notify_done(ngay,det)
-        try: send_day_reports(ltok,ngay)
+        rep=None; alinfo=None; rows=[]
+        try: rep=send_day_reports(ltok,ngay)
         except Exception as e: print('reports loi:',e)
         try: sync_hanghoan(ltok,ngay)
         except Exception as e: print('hàng hoàn loi:',e)
-        rows=compute(ltok); build_index(rows); alert(ltok,rows)
+        try:
+            rows=compute(ltok); build_index(rows); alinfo=alert(ltok,rows)
+        except Exception as e: print('alert loi:',e)
+        send_summary(ngay,det,rep,alinfo)
         print('Xuất kho + board + cảnh báo xong. Mã đề xuất:',len(rows))
