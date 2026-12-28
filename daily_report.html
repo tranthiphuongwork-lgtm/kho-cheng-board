@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Báo cáo bán hàng 27/12/2026</title>
+<title>Báo cáo bán hàng 28/12/2026</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0f1729;color:#e6edf6;padding:18px;max-width:1100px;margin:0 auto}
@@ -30,7 +30,7 @@ body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0f
 .empty{color:#7d8db0;font-size:13px;padding:8px}
 .foot{text-align:center;color:#5b6b8c;font-size:11px;margin-top:16px}
 </style></head><body>
-<div class="head"><h1>📊 Báo cáo bán hàng — Kho</h1><div class="sub">Ngày 27/12/2026 · Top bán chạy & cảnh báo sắp hết · tốc độ bán TB 2 tuần</div></div>
+<div class="head"><h1>📊 Báo cáo bán hàng — Kho</h1><div class="sub">Ngày 28/12/2026 · Top bán chạy & cảnh báo sắp hết · tốc độ bán TB 2 tuần</div></div>
 <div class="grid">
  <div class="card"><h2>🏆 Top bán chạy <span class="tag c">CHENG · thuốc nhuộm</span></h2><div id="cheng"></div></div>
  <div class="card"><h2>🏆 Top bán chạy <span class="tag k">KALLE</span></h2><div id="kalle"></div></div>
@@ -38,7 +38,7 @@ body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0f
 <div class="card risk" style="margin-top:16px"><h2>⚠️ Sắp hết trong 1 tuần tới</h2><div class="empty" style="margin-bottom:6px">Tốc độ bán cao, tồn hiện không đủ bán 1 tuần — cần nhập thêm.</div><div id="risk"></div></div>
 <div class="foot">Tự động cập nhật sau mỗi lần xuất kho · Kho Cheng/Kalle</div>
 <script>
-var D={"date": "27/12/2026", "cheng": [], "kalle": [], "risk": []};
+var D={"date": "28/12/2026", "cheng": [{"name": "3 gói nhuộm bọt - trà lạnh (túi)", "qty": 351, "ton": 52697, "rate": 132.8, "days": 396.9}, {"name": "3 gói nhuộm bọt - nâu lạnh (túi)", "qty": 271, "ton": 24128, "rate": 117.5, "days": 205.3}, {"name": "3 gói nhuộm bọt - nâu đen (túi)", "qty": 189, "ton": 37992, "rate": 84.6, "days": 449.0}, {"name": "5 gói nhuộm bọt - trà lạnh (hộp)", "qty": 180, "ton": 29149, "rate": 69.1, "days": 422.0}, {"name": "3 gói nhuộm bọt - nâu tây (túi)", "qty": 152, "ton": 28294, "rate": 58.8, "days": 480.8}, {"name": "3 gói nhuộm bọt - mocha (túi)", "qty": 146, "ton": 20790, "rate": 61.2, "days": 340.0}, {"name": "5 gói nhuộm bọt - mocha (hộp)", "qty": 124, "ton": 8638, "rate": 57.4, "days": 150.5}, {"name": "3 gói nhuộm bọt - nâu sữa (túi)", "qty": 122, "ton": 20397, "rate": 58.2, "days": 350.7}, {"name": "5 gói nhuộm bọt - nâu đen (hộp)", "qty": 102, "ton": 13339, "rate": 48.9, "days": 272.7}, {"name": "3 gói nhuộm bọt - chocolate (túi)", "qty": 100, "ton": 12828, "rate": 38.8, "days": 330.2}], "kalle": [{"name": "Vial 2ml ngẫu nhiên (cái)", "qty": 44, "ton": -44, "rate": 3.4, "days": -13.0}, {"name": "Nước Hoa DARK BEAUTY - 10ML (lọ)", "qty": 36, "ton": 3780, "rate": 21.6, "days": 174.9}, {"name": "Nước Hoa Blue Shirt - 2ML (lọ)", "qty": 27, "ton": 735, "rate": 10.4, "days": 70.8}, {"name": "Nước Hoa LADYKILLER - 10ML (lọ)", "qty": 27, "ton": 2669, "rate": 10.4, "days": 257.0}, {"name": "Box Dark Beauty 30ml + Sữa tắm Dark Beauty", "qty": 24, "ton": 1602, "rate": 74.1, "days": 21.6}, {"name": "BST Vial Summer Breath (Dark Beauty + Venus + First Love)", "qty": 22, "ton": 1861, "rate": 12.8, "days": 144.9}, {"name": "1 gói sữa tắm ngẫu nhiên (tổng 3 gói/combo) (gói)", "qty": 18, "ton": 0, "rate": 10.6, "days": 0.0}, {"name": "Nước Hoa DARK BEAUTY - 30ML (lọ)", "qty": 18, "ton": 6448, "rate": 9.9, "days": 649.8}, {"name": "BST Midnight Venum", "qty": 15, "ton": 1104, "rate": 9.7, "days": 113.9}, {"name": "Nước Hoa LADYKILLER - 30ML (lọ)", "qty": 14, "ton": 45, "rate": 7.8, "days": 5.8}], "risk": [{"name": "Nước Hoa LADYKILLER - 30ML (lọ)", "rate": 7.8, "ton": 45, "days": 5.8}]};
 function fmt(n){return n.toLocaleString('vi-VN')}
 function sellers(id,arr,cls){var el=document.getElementById(id);if(!arr.length){el.innerHTML='<div class=empty>Không có dữ liệu</div>';return}
  var mx=Math.max.apply(null,arr.map(function(x){return x.qty}))||1;
